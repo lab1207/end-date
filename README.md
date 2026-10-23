@@ -9,7 +9,6 @@
   <p>
     <a href="https://end-date.pages.dev/"><img src="https://img.shields.io/badge/live-end--date.pages.dev-2f4266?style=flat-square" alt="Live site" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-2f4266?style=flat-square" alt="GPL-3.0-or-later license" /></a>
-    <a href="https://github.com/lab1207/end-date/actions/workflows/ci.yml"><img src="https://github.com/lab1207/end-date/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
     <a href="https://github.com/lab1207/end-date/stargazers"><img src="https://img.shields.io/github/stars/lab1207/end-date?style=flat-square&color=2f4266" alt="GitHub stars" /></a>
   </p>
 
