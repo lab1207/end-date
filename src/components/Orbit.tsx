@@ -13,19 +13,20 @@ type Ring = {
 type OrbitProps = {
   remaining: Remaining;
   title: string;
+  valid: boolean;
 };
 
 const CENTER = 280;
 const TAU = Math.PI * 2;
 
-export default function Orbit({ remaining, title }: OrbitProps) {
+export default function Orbit({ remaining, title, valid }: OrbitProps) {
   const rings: Ring[] = [
     {
       key: "days",
       label: "days",
       value: remaining.days,
       progress: remaining.dayProgress,
-      color: "var(--amber)",
+      color: "var(--ochre)",
       radius: 246,
     },
     {
@@ -33,30 +34,32 @@ export default function Orbit({ remaining, title }: OrbitProps) {
       label: "hours",
       value: remaining.hours,
       progress: remaining.hourProgress,
-      color: "var(--coral)",
-      radius: 204,
+      color: "var(--ember)",
+      radius: 208,
     },
     {
       key: "minutes",
       label: "minutes",
       value: remaining.minutes,
       progress: remaining.minuteProgress,
-      color: "var(--mint)",
-      radius: 162,
+      color: "var(--blood)",
+      radius: 170,
     },
     {
       key: "seconds",
       label: "seconds",
       value: remaining.seconds,
       progress: remaining.secondProgress,
-      color: "var(--blue)",
-      radius: 120,
+      color: "var(--bone)",
+      radius: 132,
     },
   ];
 
-  const ringSummary = remaining.past
-    ? `${title} has already passed.`
-    : `${remaining.days} days, ${remaining.hours} hours, ${remaining.minutes} minutes and ${remaining.seconds} seconds remaining until ${title}.`;
+  const ringSummary = !valid
+    ? "No target date is selected."
+    : remaining.past
+      ? `${title} has already passed.`
+      : `${remaining.days} days, ${remaining.hours} hours, ${remaining.minutes} minutes and ${remaining.seconds} seconds remaining until ${title}.`;
 
   return (
     <svg
@@ -85,19 +88,19 @@ export default function Orbit({ remaining, title }: OrbitProps) {
         strokeLinecap="round"
       />
 
-      {Array.from({ length: 12 }, (_, index) => {
-        const angle = -Math.PI / 2 + (index * TAU) / 12;
-        const inner = 272;
-        const outer = 280;
+      {Array.from({ length: 60 }, (_, index) => {
+        const major = index % 5 === 0;
+        const angle = -Math.PI / 2 + (index * TAU) / 60;
+        const inner = major ? 257 : 268;
+        const outer = 278;
         return (
           <line
             key={`tick-${index}`}
+            className={major ? "orbit-tick orbit-tick-major" : "orbit-tick"}
             x1={CENTER + Math.cos(angle) * inner}
             y1={CENTER + Math.sin(angle) * inner}
             x2={CENTER + Math.cos(angle) * outer}
             y2={CENTER + Math.sin(angle) * outer}
-            stroke="var(--orbit-line)"
-            strokeWidth="1"
           />
         );
       })}
@@ -146,7 +149,7 @@ export default function Orbit({ remaining, title }: OrbitProps) {
         className="orbit-days"
         textAnchor="middle"
       >
-        {remaining.past ? "0" : remaining.totalDays.toLocaleString("en-US")}
+        {!valid ? "—" : remaining.past ? "0" : remaining.totalDays.toLocaleString("en-US")}
       </text>
       <text
         x={CENTER}
@@ -154,7 +157,7 @@ export default function Orbit({ remaining, title }: OrbitProps) {
         className="orbit-days-label"
         textAnchor="middle"
       >
-        {remaining.past ? "DATE PASSED" : "DAYS REMAINING"}
+        {!valid ? "NO DATE" : remaining.past ? "DATE PASSED" : "DAYS REMAINING"}
       </text>
       <text
         x={CENTER}
@@ -162,9 +165,11 @@ export default function Orbit({ remaining, title }: OrbitProps) {
         className="orbit-breakdown"
         textAnchor="middle"
       >
-        {remaining.past
-          ? "Set a new date below"
-          : `${remaining.years}y · ${remaining.days}d · ${remaining.hours}h · ${remaining.minutes}m`}
+        {!valid
+          ? "Choose a date below"
+          : remaining.past
+            ? "Set a new date below"
+            : `${remaining.years}y · ${remaining.days}d · ${remaining.hours}h · ${remaining.minutes}m`}
       </text>
       <text
         x={CENTER}

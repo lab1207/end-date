@@ -80,6 +80,7 @@ export default function App() {
     () => calculateRemaining(targetDate, now),
     [targetDate, now],
   );
+  const hasValidTarget = Number.isFinite(targetDate.getTime());
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -109,7 +110,7 @@ export default function App() {
   const setPreset = (date: Date, name: string) => {
     setTarget(toLocalInput(date));
     setTitle(name);
-    setNotice("Date set. The rings have been updated.");
+    setNotice("Horizon set. The countdown updated.");
   };
 
   const focusDate = () => {
@@ -120,7 +121,7 @@ export default function App() {
   const share = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setNotice("Countdown link copied.");
+      setNotice("Link copied. The date travels with it.");
     } catch {
       setNotice("Copying is blocked here — copy the address bar instead.");
     }
@@ -148,7 +149,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
-      <div className="stars" aria-hidden="true" />
+      <div className="atmosphere" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
       <header className="topbar">
@@ -158,7 +159,14 @@ export default function App() {
           <span className="wordmark-slash">/</span>
           <span>DATE</span>
         </a>
-        <p className="topbar-note">A local time visualizer</p>
+        <p className="topbar-note">
+          <span className="live-dot" aria-hidden="true" />
+          {!hasValidTarget
+            ? "Choose a date / local"
+            : remaining.past
+              ? "Horizon passed / local"
+              : "Countdown armed / local"}
+        </p>
         <nav className="topbar-links" aria-label="Primary">
           <a href="#method">Method</a>
           <a href="#privacy">Privacy</a>
@@ -177,10 +185,11 @@ export default function App() {
           <div className="hero-copy">
             <p className="eyebrow">
               <span className="eyebrow-rule" aria-hidden="true" />
-              Time remaining / local
+              The horizon / fixed
             </p>
             <h1 id="event-title">{title || "Untitled date"}</h1>
             <p className="target-line">
+              <span className="target-label">Target</span>
               <span>{formatTarget(targetDate)}</span>
               <span className="target-separator" aria-hidden="true">
                 /
@@ -188,37 +197,40 @@ export default function App() {
               <span>{formatTime(targetDate)}</span>
             </p>
             <p className="hero-lede">
-              A date is easier to hold when you can see its shape. Set a day,
-              keep it close, and watch the rings turn.
+              {!hasValidTarget
+                ? "Choose a date. The rings need a fixed point before they can move."
+                : remaining.past
+                  ? "The count is over. The rings have stopped."
+                  : "The date is set. The distance is not. Every second below is already leaving."}
             </p>
 
             {remaining.past ? (
               <p className="past-banner">
                 {target && Number.isFinite(targetDate.getTime())
-                  ? "That date is behind you. Set a new horizon below."
+                  ? "The horizon has passed. Set a new one below."
                   : "Choose a valid date to start the countdown."}
               </p>
             ) : (
               <div className="breakdown" aria-label="Remaining time breakdown">
                 <div className="breakdown-item day">
                   <span className="breakdown-label">Days</span>
-                  <strong>{formatCount(remaining.days)}</strong>
-                  <span className="breakdown-unit">of year</span>
+                  <strong>{remaining.totalDays.toLocaleString("en-US")}</strong>
+                  <span className="breakdown-unit">to the end</span>
                 </div>
                 <div className="breakdown-item hour">
                   <span className="breakdown-label">Hours</span>
                   <strong>{formatCount(remaining.hours)}</strong>
-                  <span className="breakdown-unit">of day</span>
+                  <span className="breakdown-unit">of a day</span>
                 </div>
                 <div className="breakdown-item minute">
                   <span className="breakdown-label">Minutes</span>
                   <strong>{formatCount(remaining.minutes)}</strong>
-                  <span className="breakdown-unit">of hour</span>
+                  <span className="breakdown-unit">of an hour</span>
                 </div>
                 <div className="breakdown-item second">
                   <span className="breakdown-label">Seconds</span>
                   <strong>{formatCount(remaining.seconds)}</strong>
-                  <span className="breakdown-unit">of minute</span>
+                  <span className="breakdown-unit">of a minute</span>
                 </div>
               </div>
             )}
@@ -226,25 +238,27 @@ export default function App() {
             <div className="hero-actions">
               <button className="button button-primary" type="button" onClick={focusDate}>
                 Set a new date
-                <span aria-hidden="true">↘</span>
               </button>
               <button className="button button-quiet" type="button" onClick={share}>
-                Share this countdown
+                Copy the link
               </button>
             </div>
             <p className="local-note">
-              Stored in this browser. No accounts, no analytics, no server.
+              No account. No server. The clock runs on this device.
             </p>
           </div>
 
           <div className="orbit-stage">
             <span className="stage-label stage-label-top">
-              ORBIT / {remaining.past ? "PAST" : "LIVE"}
+              The fixed point /{" "}
+              {!hasValidTarget ? "NO DATE" : remaining.past ? "PASSED" : "LIVE"}
             </span>
             <span className="stage-label stage-label-bottom">
-              {remaining.past ? "SET A NEW HORIZON" : "LOCAL TIME"}
+              {!hasValidTarget || remaining.past
+                ? "SET A NEW HORIZON"
+                : "LOCAL TIME"}
             </span>
-            <Orbit remaining={remaining} title={title || "this date"} />
+            <Orbit remaining={remaining} title={title || "this date"} valid={hasValidTarget} />
           </div>
         </section>
 
@@ -255,8 +269,14 @@ export default function App() {
           aria-labelledby="controls-title"
         >
           <div className="controls-heading">
-            <h2 id="controls-title">Set the horizon.</h2>
-            <span className="controls-meta">LOCAL / PRIVATE</span>
+            <div>
+              <p className="eyebrow">The console</p>
+              <h2 id="controls-title">Set the horizon.</h2>
+            </div>
+            <span className="controls-meta">
+              <span className="live-dot" aria-hidden="true" />
+              Local / private
+            </span>
           </div>
 
           <div className="control-grid">
@@ -342,35 +362,35 @@ export default function App() {
         <section className="method" id="method" aria-labelledby="method-title">
           <div className="method-heading">
             <div>
-              <p className="eyebrow">The method</p>
-              <h2 id="method-title">A quiet clock for a loud year.</h2>
+              <p className="eyebrow">The instrument</p>
+              <h2 id="method-title">The date does not move.</h2>
             </div>
             <p className="method-intro">
-              End Date uses four rings for the four smaller turns of the clock.
-              The center keeps the total days in view, so the horizon stays
-              legible even when the seconds move.
+              End Date turns the distance into four rings. The date stays fixed;
+              the rest is what leaves. The center keeps the whole distance in
+              view while the seconds come off the clock.
             </p>
           </div>
           <div className="method-grid">
             <article>
               <span className="method-number">01</span>
-              <h3>Pick a day</h3>
+              <h3>Set the date</h3>
               <p>
-                Use the date field or a preset. Everything is calculated in your
-                browser with your device&apos;s local time zone.
+                Name the horizon and choose a local date and time. Nothing is
+                uploaded, synced, or sent to a calendar.
               </p>
             </article>
             <article>
               <span className="method-number">02</span>
-              <h3>Watch it turn</h3>
+              <h3>Watch the distance</h3>
               <p>
-                Days, hours, minutes, and seconds each get a ring. The arcs fill
-                as the current unit runs out.
+                Each ring tracks the share of its unit still remaining. The arcs
+                shorten as the hours, minutes, and seconds run out.
               </p>
             </article>
             <article>
               <span className="method-number">03</span>
-              <h3>Keep it close</h3>
+              <h3>Keep the link</h3>
               <p>
                 The date and title persist on this device. A share link carries
                 them without an account or a server.
@@ -382,9 +402,9 @@ export default function App() {
               Ø
             </span>
             <p>
-              <strong>Private by default.</strong> No calendar sync, no
-              analytics, no network calls after the page loads. The countdown is
-              a local calculation, not a reminder service.
+              <strong>Private by default.</strong> Nothing leaves this browser.
+              No accounts, analytics, or network calls after the page loads. The
+              countdown is a local calculation, not a reminder service.
             </p>
           </div>
         </section>

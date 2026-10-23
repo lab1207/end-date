@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icon.svg" width="68" height="68" alt="End Date mark" />
+  <img src="https://end-date.pages.dev/readme/icon.png" width="68" height="68" alt="End Date mark" />
   <h1>End Date</h1>
   <p><em>Give a date a shape.</em></p>
   <p><strong>A local countdown with concentric rings for the days, hours, minutes, and seconds still ahead.</strong><br />
@@ -7,20 +7,19 @@
   No account, no server, no personal date hardcoded into the page.</p>
 
   <p>
-    <a href="https://end-date.pages.dev/"><img src="https://img.shields.io/badge/live-end--date.pages.dev-2f4266?style=flat-square" alt="Live site" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-2f4266?style=flat-square" alt="GPL-3.0-or-later license" /></a>
-    <a href="https://github.com/lab1207/end-date/stargazers"><img src="https://img.shields.io/github/stars/lab1207/end-date?style=flat-square&color=2f4266" alt="GitHub stars" /></a>
+    <a href="https://end-date.pages.dev/"><img src="https://img.shields.io/badge/live-end--date.pages.dev-b3261e?style=flat-square" alt="Live site" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-b3261e?style=flat-square" alt="GPL-3.0-or-later license" /></a>
   </p>
 
-  <p><sub>If you have a horizon worth watching, a star helps.</sub></p>
+  <p><sub>If you have a horizon worth watching, share it.</sub></p>
 </div>
 
 <br />
 
-<img src="assets/preview-desktop.webp" alt="End Date desktop interface with concentric countdown rings" />
+<img src="https://end-date.pages.dev/readme/preview-desktop.webp" alt="End Date desktop interface with concentric countdown rings" />
 
 <p align="center">
-  <img src="assets/preview-mobile.webp" width="310" alt="End Date mobile interface" />
+  <img src="https://end-date.pages.dev/readme/preview-mobile.webp" width="310" alt="End Date mobile interface" />
 </p>
 
 <p align="center"><sub>The default horizon: a new decade on 1 January 2030. Every date and title is editable.</sub></p>
@@ -29,7 +28,7 @@
 
 Most countdowns are a number with a label. End Date treats a target as an occasion: a title, a local time, and four rings that each describe a different scale of the wait.
 
-The design is deliberately quiet. There is one date to set, a few useful presets, and no feed, notification, or account asking for attention.
+The design treats the horizon as a fixed point: soot black, bone type, and a blood-red dial. The rings are the only ornament; the distance is the message. There is one date to set, a few useful presets, and no feed, notification, or account asking for attention.
 
 ## What it does
 
@@ -86,7 +85,7 @@ The `date` value is a local `YYYY-MM-DDTHH:mm` string, not UTC. A recipient in a
 - a fractional day and a fractional year for the ring sweeps;
 - the total days shown in the center.
 
-`src/components/Orbit.tsx` renders the rings as SVG circles with dash offsets. The ring colors are CSS variables, and the 12 tick marks echo a clock face without making the countdown look like a watch.
+`src/components/Orbit.tsx` renders the rings as SVG circles with dash offsets. The ring colors are CSS variables, and 60 machined ticks (a longer major tick every five) echo an instrument face rather than a watch. Each arc shows the fraction of its unit still remaining, so it shortens as the unit runs out.
 
 If the target is in the past, the orbit switches to a passed state and asks for a new date rather than showing negative time.
 
